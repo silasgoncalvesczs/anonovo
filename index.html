@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contagem de Ano Novo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <canvas id="fireworks-canvas"></canvas>
+
+    <div class="container">
+        <h1>Ano Novo</h1>
+
+        <div class="countdown-wrapper">
+            <div class="days-block">
+                <span id="days" class="number">0</span>
+                <span class="label-days">DIAS</span>
+            </div>
+
+            <span class="number" id="hours">00</span>
+            <span class="separator">:</span>
+
+            <span class="number" id="minutes">00</span>
+            <span class="separator">:</span>
+
+            <span class="number" id="seconds">00</span>
+        </div>
+
+        <p class="footer-date" id="target-date-display">Carregando data...</p>
+    </div>
+
+    <footer class="copyright">
+        <p>
+            &copy; 2025 Desenvolvido por
+            <a href="https://github.com/silasgoncalvesczs" target="_blank" rel="noopener noreferrer">
+                Silas Gonçalves
+            </a>
+        </p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
