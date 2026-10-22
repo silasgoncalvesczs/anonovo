@@ -1,41 +1,60 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contagem regressiva para o Ano Novo com fogos de artifício.">
+    <meta name="theme-color" content="#000000">
     <title>Contagem de Ano Novo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Roboto+Mono:wght@500;700&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+    <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
 
-    <canvas id="fireworks-canvas"></canvas>
+    <main class="container">
+        <h1 id="page-title">Ano Novo</h1>
 
-    <div class="container">
-        <h1>Ano Novo</h1>
-
-        <div class="countdown-wrapper">
-            <div class="days-block">
+        <div class="countdown-wrapper" id="countdown" aria-live="polite">
+            <div class="time-block days-block">
                 <span id="days" class="number">0</span>
-                <span class="label-days">DIAS</span>
+                <span class="label">dias</span>
             </div>
 
-            <span class="number" id="hours">00</span>
-            <span class="separator">:</span>
+            <div class="time-block">
+                <span id="hours" class="number">00</span>
+                <span class="label">horas</span>
+            </div>
 
-            <span class="number" id="minutes">00</span>
-            <span class="separator">:</span>
+            <span class="separator" aria-hidden="true">:</span>
 
-            <span class="number" id="seconds">00</span>
+            <div class="time-block">
+                <span id="minutes" class="number">00</span>
+                <span class="label">min</span>
+            </div>
+
+            <span class="separator" aria-hidden="true">:</span>
+
+            <div class="time-block">
+                <span id="seconds" class="number">00</span>
+                <span class="label">seg</span>
+            </div>
         </div>
 
+        <p class="celebration-message" id="celebration-message" hidden>Feliz Ano Novo!</p>
         <p class="footer-date" id="target-date-display">Carregando data...</p>
-    </div>
+        <p class="hint">Toque na tela para soltar um fogo</p>
+    </main>
+
+    <button type="button" class="sim-button" id="sim-button">Simular meia-noite</button>
 
     <footer class="copyright">
         <p>
-            &copy; 2025 Desenvolvido por
+            &copy; <span id="copyright-year">2026</span> Desenvolvido por
             <a href="https://github.com/silasgoncalvesczs" target="_blank" rel="noopener noreferrer">
                 Silas Gonçalves
             </a>
