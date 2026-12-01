@@ -4,57 +4,85 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     background-color: #000;
     color: #ff9f1c;
     font-family: Montserrat, sans-serif;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
 }
 
 #fireworks-canvas {
-    position: absolute;
+    position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 1;
+    z-index: 0;
     display: block;
     cursor: crosshair;
+    touch-action: manipulation;
 }
 
+/* ---------- Conteúdo central ---------- */
+
 .container {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    position: relative;
     z-index: 10;
-    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     max-width: 960px;
-    padding: 0 16px;
+    margin: 0 auto;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
+    text-align: center;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
     pointer-events: none;
 }
 
 h1 {
-    font-size: clamp(1.4rem, 4vw, 2.5rem);
+    font-size: clamp(1.4rem, 6vw, 2.5rem);
     font-weight: 300;
-    margin-bottom: 20px;
+    margin-bottom: clamp(16px, 4vh, 28px);
     color: #e0e0e0;
     letter-spacing: 2px;
 }
 
+/* Celular (padrão): dias em cima, HH:MM:SS embaixo, sem quebra */
 .countdown-wrapper {
     display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 4px 8px;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(8px, 2.5vh, 20px);
     font-family: "Roboto Mono", monospace;
     font-weight: 700;
     line-height: 1;
+}
+
+.days-block {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: clamp(2.4rem, 14vw, 7rem);
+}
+
+.clock {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    /* 8 caracteres monoespaçados (0,6em cada) cabem em ~92vw */
+    font-size: clamp(2.4rem, 18vw, 7rem);
 }
 
 .time-block {
@@ -63,27 +91,22 @@ h1 {
     align-items: center;
 }
 
-.days-block {
-    flex-direction: row;
-    align-items: baseline;
-    margin-right: 8px;
-}
-
 .number {
-    font-size: clamp(2.6rem, 12vw, 8rem);
+    font-size: 1em;
     color: #ff9f1c;
     text-shadow: 0 0 20px rgba(255, 159, 28, 0.5);
+    font-variant-numeric: tabular-nums;
 }
 
 .separator {
-    font-size: clamp(2rem, 8vw, 5rem);
-    margin: 0 6px 1.6rem;
-    color: #ff9f1c;
+    font-size: 1em;
+    margin: 0 -0.08em;
+    color: rgba(255, 159, 28, 0.75);
 }
 
 .label {
     font-family: Montserrat, sans-serif;
-    font-size: clamp(0.7rem, 2vw, 1rem);
+    font-size: clamp(0.7rem, 3vw, 1rem);
     font-weight: 700;
     color: #ff9f1c;
     text-transform: uppercase;
@@ -92,29 +115,22 @@ h1 {
 }
 
 .days-block .label {
-    margin-left: 10px;
     margin-top: 0;
-    margin-bottom: 1.2rem;
-    font-size: clamp(1rem, 3vw, 1.5rem);
+    font-size: clamp(1rem, 4.5vw, 1.5rem);
 }
 
 .celebration-message {
     font-family: "Roboto Mono", monospace;
-    font-size: clamp(2.4rem, 8vw, 5.5rem);
+    font-size: clamp(2.4rem, 12vw, 5.5rem);
     font-weight: 700;
     line-height: 1.15;
     color: #ff9f1c;
     text-shadow: 0 0 28px rgba(255, 159, 28, 0.6);
 }
 
-.celebration-message[hidden],
-.countdown-wrapper[hidden] {
-    display: none;
-}
-
 .footer-date {
-    margin-top: 28px;
-    font-size: clamp(1rem, 3vw, 1.5rem);
+    margin-top: clamp(20px, 4vh, 32px);
+    font-size: clamp(1rem, 4.2vw, 1.5rem);
     color: #dcdcdc;
     font-weight: 300;
 }
@@ -122,45 +138,41 @@ h1 {
 .hint {
     margin-top: 12px;
     font-size: 0.85rem;
-    color: #888;
+    color: #8a8a8a;
     letter-spacing: 0.04em;
 }
 
-.sim-button {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 30;
-    padding: 6px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.35);
-    color: rgba(220, 220, 220, 0.45);
-    font-family: Montserrat, sans-serif;
-    font-size: 0.68rem;
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    opacity: 0.55;
-    transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
 
-.sim-button:hover,
-.sim-button:focus-visible {
-    opacity: 1;
-    color: #ff9f1c;
-    border-color: rgba(255, 159, 28, 0.45);
-    outline: none;
+/* ---------- Rodapé ---------- */
+
+.site-footer {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px max(14px, env(safe-area-inset-bottom));
+    text-align: center;
+    pointer-events: none; /* toques passam para o canvas */
+}
+
+.site-footer a,
+.site-footer button {
+    pointer-events: auto;
 }
 
 .copyright {
-    position: absolute;
-    bottom: 15px;
-    width: 100%;
-    text-align: center;
-    z-index: 20;
-    font-size: 0.9rem;
-    color: #888;
+    font-size: 0.85rem;
+    color: #8a8a8a;
 }
 
 .copyright a {
@@ -176,33 +188,94 @@ h1 {
     text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
 }
 
-@media (max-width: 768px) {
-    .separator {
-        margin-bottom: 1.1rem;
+.sim-button {
+    min-height: 36px;
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.5);
+    color: rgba(220, 220, 220, 0.75);
+    font-family: Montserrat, sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.sim-button:hover,
+.sim-button:focus-visible {
+    color: #ff9f1c;
+    border-color: rgba(255, 159, 28, 0.6);
+    outline: none;
+}
+
+/* ---------- Telas largas: dias e relógio lado a lado ---------- */
+
+@media (min-width: 700px) {
+    .countdown-wrapper {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: clamp(16px, 3vw, 40px);
+    }
+
+    .days-block,
+    .clock {
+        font-size: clamp(2.4rem, 9vw, 7rem);
+    }
+
+    .sim-button {
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
     }
 }
 
+/* ---------- Pouca altura (celular deitado) ---------- */
+
 @media (max-height: 500px) {
-    .copyright {
+    h1 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+
+    .days-block,
+    .clock {
+        font-size: clamp(2rem, 13vh, 4.5rem);
+    }
+
+    .label {
+        margin-top: 4px;
         font-size: 0.7rem;
-        bottom: 5px;
+    }
+
+    .footer-date {
+        margin-top: 12px;
+        font-size: 1rem;
     }
 
     .hint {
         display: none;
     }
 
+    .site-footer {
+        padding-top: 4px;
+        padding-bottom: max(6px, env(safe-area-inset-bottom));
+    }
+
+    .copyright {
+        font-size: 0.7rem;
+    }
+
     .sim-button {
-        bottom: 8px;
-        right: 8px;
-        font-size: 0.6rem;
+        min-height: 30px;
+        padding: 4px 12px;
+        font-size: 0.65rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     #fireworks-canvas {
         display: none;
-        cursor: default;
     }
 
     .hint {

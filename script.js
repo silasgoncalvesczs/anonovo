@@ -2,23 +2,28 @@ const CELEBRATION_MS = 5 * 60 * 1000;
 const SIM_COUNTDOWN_MS = 10 * 1000;
 const SIM_CELEBRATION_MS = 30 * 1000;
 const MAX_PARTICLES = 900;
+const AMBIENT_SPAWN = 0.02;
+const CELEBRATION_SPAWN = 0.12;
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let fireworksActive = !reduceMotion;
-let spawnChance = 0.02;
+let spawnChance = AMBIENT_SPAWN;
 let isCelebrationMode = false;
+let isSimulating = false;
 let particles = [];
 let clockOffsetMs = 0;
-let isSimulating = false;
 let celebrationTimer = null;
+let animationId = null;
 
 const canvas = document.getElementById("fireworks-canvas");
 const ctx = canvas.getContext("2d", { alpha: false });
 const elCountdown = document.getElementById("countdown");
 const elMessage = document.getElementById("celebration-message");
+const elStatus = document.getElementById("sr-status");
 const elTitle = document.getElementById("page-title");
+const elDaysBlock = document.getElementById("days-block");
 const elDays = document.getElementById("days");
+const elDaysLabel = document.getElementById("days-label");
 const elHours = document.getElementById("hours");
 const elMinutes = document.getElementById("minutes");
 const elSeconds = document.getElementById("seconds");
@@ -28,6 +33,8 @@ const elSimButton = document.getElementById("sim-button");
 
 let canvasWidth = 0;
 let canvasHeight = 0;
+
+/* ---------- Tempo ---------- */
 
 function pad(value) {
     return String(value).padStart(2, "0");
@@ -55,104 +62,99 @@ function formatTargetDate(date) {
     return `${capitalized} - 1 de janeiro de ${date.getFullYear()}`;
 }
 
+/* ---------- Estados da página ---------- */
+
 function showCelebration() {
+    const year = nowDate().getFullYear();
     elCountdown.hidden = true;
     elMessage.hidden = false;
-    elTitle.textContent = `Ano Novo ${nowDate().getFullYear()}`;
+    elTitle.textContent = `Ano Novo ${year}`;
+    elStatus.textContent = `Feliz Ano Novo ${year}!`;
+    document.title = `Feliz Ano Novo ${year}!`;
 }
 
 function showCountdown() {
     elCountdown.hidden = false;
     elMessage.hidden = true;
+    elStatus.textContent = "";
 }
 
-function stopFireworks() {
-    fireworksActive = false;
-    particles = [];
-    if (ctx) ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-}
-
-function restartFireworks() {
-    if (reduceMotion) return;
-    const wasActive = fireworksActive;
-    fireworksActive = true;
-    spawnChance = 0.02;
-    if (!wasActive) animate();
-}
-
-function endCelebration() {
+function clearCelebrationTimer() {
     if (celebrationTimer) {
         window.clearTimeout(celebrationTimer);
         celebrationTimer = null;
     }
-
-    isCelebrationMode = false;
-    spawnChance = 0.02;
-
-    if (isSimulating) {
-        stopSimulation();
-        return;
-    }
-
-    stopFireworks();
-    updateCountdown();
 }
 
 function triggerCelebration() {
     if (isCelebrationMode) return;
 
     isCelebrationMode = true;
-    spawnChance = reduceMotion ? 0 : 0.12;
+    spawnChance = CELEBRATION_SPAWN;
     showCelebration();
-    elSimButton.textContent = isSimulating ? "Parar simulação" : "Simular meia-noite";
+
+    // Durante a celebração real o botão não faz sentido (e reiniciaria a festa).
+    elSimButton.hidden = !isSimulating;
 
     const duration = isSimulating ? SIM_CELEBRATION_MS : CELEBRATION_MS;
     celebrationTimer = window.setTimeout(endCelebration, duration);
 }
+
+function endCelebration() {
+    clearCelebrationTimer();
+    isCelebrationMode = false;
+    spawnChance = AMBIENT_SPAWN;
+
+    if (isSimulating) {
+        stopSimulation();
+        return;
+    }
+
+    elSimButton.hidden = false;
+    showCountdown();
+    updateCountdown();
+}
+
+/* ---------- Simulação ---------- */
 
 function startSimulation() {
     const realNow = Date.now();
     const year = new Date(realNow).getFullYear();
     const nextNewYear = new Date(year + 1, 0, 1, 0, 0, 0, 0).getTime();
 
+    clearCelebrationTimer();
     clockOffsetMs = nextNewYear - realNow - SIM_COUNTDOWN_MS;
     isSimulating = true;
     isCelebrationMode = false;
+    spawnChance = AMBIENT_SPAWN;
 
-    if (celebrationTimer) {
-        window.clearTimeout(celebrationTimer);
-        celebrationTimer = null;
-    }
-
-    showCountdown();
     elSimButton.textContent = "Parar simulação";
-    restartFireworks();
+    showCountdown();
     updateCountdown();
 }
 
 function stopSimulation() {
+    clearCelebrationTimer();
     isSimulating = false;
-    clockOffsetMs = 0;
     isCelebrationMode = false;
-    spawnChance = 0.02;
+    clockOffsetMs = 0;
+    spawnChance = AMBIENT_SPAWN;
+
     elSimButton.textContent = "Simular meia-noite";
+    elSimButton.hidden = false;
     showCountdown();
-    restartFireworks();
     updateCountdown();
 }
 
 function toggleSimulation() {
-    if (isSimulating || isCelebrationMode) {
-        if (celebrationTimer) {
-            window.clearTimeout(celebrationTimer);
-            celebrationTimer = null;
-        }
+    if (isSimulating) {
         stopSimulation();
-        return;
+    } else if (!isCelebrationMode) {
+        startSimulation();
     }
-
-    startSimulation();
 }
+
+/* ---------- Contagem ---------- */
 
 function updateCountdown() {
     const now = nowDate();
@@ -167,10 +169,10 @@ function updateCountdown() {
         return;
     }
 
-    if (!isCelebrationMode) {
-        showCountdown();
-        elTitle.textContent = `Ano Novo ${target.getFullYear()}`;
-    }
+    if (isCelebrationMode) return;
+
+    showCountdown();
+    elTitle.textContent = `Ano Novo ${target.getFullYear()}`;
 
     const totalSeconds = Math.floor(diff / 1000);
     const d = Math.floor(totalSeconds / 86400);
@@ -178,11 +180,26 @@ function updateCountdown() {
     const m = Math.floor((totalSeconds % 3600) / 60);
     const s = totalSeconds % 60;
 
+    elDaysBlock.hidden = d === 0;
     elDays.textContent = String(d);
+    elDaysLabel.textContent = d === 1 ? "dia" : "dias";
     elHours.textContent = pad(h);
     elMinutes.textContent = pad(m);
     elSeconds.textContent = pad(s);
+
+    const daysPart = d > 0 ? `${d}d ` : "";
+    document.title = `${daysPart}${pad(h)}:${pad(m)}:${pad(s)} · Ano Novo ${target.getFullYear()}`;
 }
+
+// Agenda cada atualização para logo após a virada do segundo,
+// evitando que o relógio "pule" ou "trave" um segundo.
+function tick() {
+    updateCountdown();
+    const msToNextSecond = 1000 - (nowDate().getTime() % 1000);
+    window.setTimeout(tick, msToNextSecond + 10);
+}
+
+/* ---------- Fogos ---------- */
 
 function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -200,25 +217,22 @@ function random(min, max) {
 }
 
 class Particle {
-    constructor(x, y, hue) {
+    constructor(x, y, hue, maxSpeed) {
+        const angle = random(0, Math.PI * 2);
+        const speed = random(maxSpeed * 0.25, maxSpeed);
         this.x = x;
         this.y = y;
-        const angle = random(0, Math.PI * 2);
-        const speed = isCelebrationMode ? random(2, 8) : random(1, 6);
         this.vx = Math.cos(angle) * speed;
         this.vy = Math.sin(angle) * speed;
         this.hue = hue;
         this.brightness = random(50, 80);
         this.alpha = 1;
         this.decay = random(0.012, 0.03);
-        this.gravity = 0.05;
-        this.friction = 0.98;
     }
 
     update() {
-        this.vx *= this.friction;
-        this.vy *= this.friction;
-        this.vy += this.gravity;
+        this.vx *= 0.98;
+        this.vy = this.vy * 0.98 + 0.05;
         this.x += this.vx;
         this.y += this.vy;
         this.alpha -= this.decay;
@@ -236,19 +250,17 @@ function createExplosion(x, y) {
     if (reduceMotion) return;
 
     const hue = random(0, 360);
-    const particleCount = isCelebrationMode ? 90 : 55;
-    const room = MAX_PARTICLES - particles.length;
-    const count = Math.min(particleCount, Math.max(0, room));
+    const wanted = isCelebrationMode ? 90 : 55;
+    const maxSpeed = isCelebrationMode ? 8 : 6;
+    const count = Math.min(wanted, Math.max(0, MAX_PARTICLES - particles.length));
 
     for (let i = 0; i < count; i++) {
-        particles.push(new Particle(x, y, hue));
+        particles.push(new Particle(x, y, hue, maxSpeed));
     }
 }
 
 function animate() {
-    if (!fireworksActive) return;
-
-    requestAnimationFrame(animate);
+    animationId = requestAnimationFrame(animate);
 
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = isCelebrationMode ? "rgba(0, 0, 0, 0.12)" : "rgba(0, 0, 0, 0.22)";
@@ -258,10 +270,15 @@ function animate() {
     for (let i = particles.length - 1; i >= 0; i--) {
         const particle = particles[i];
         particle.update();
-        particle.draw();
+
         if (particle.alpha <= 0) {
-            particles.splice(i, 1);
+            // Remoção O(1): troca pelo último (já processado neste quadro).
+            particles[i] = particles[particles.length - 1];
+            particles.pop();
+            continue;
         }
+
+        particle.draw();
     }
 
     if (Math.random() < spawnChance) {
@@ -272,26 +289,23 @@ function animate() {
     }
 }
 
-function onPointer(event) {
-    if (reduceMotion || !fireworksActive) return;
-    createExplosion(event.clientX, event.clientY);
+function startFireworks() {
+    if (reduceMotion || animationId !== null) return;
+    resizeCanvas();
+    animationId = requestAnimationFrame(animate);
 }
 
-window.addEventListener("resize", resizeCanvas);
-canvas.addEventListener("pointerdown", onPointer);
-elSimButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-    toggleSimulation();
+/* ---------- Eventos ---------- */
+
+window.addEventListener("resize", () => {
+    if (!reduceMotion) resizeCanvas();
 });
 
-if (elCopyrightYear) {
-    elCopyrightYear.textContent = String(new Date().getFullYear());
-}
+canvas.addEventListener("pointerdown", (event) => {
+    createExplosion(event.clientX, event.clientY);
+});
 
-updateCountdown();
-window.setInterval(updateCountdown, 1000);
+elSimButton.addEventListener("click", toggleSimulation);
 
-if (!reduceMotion) {
-    resizeCanvas();
-    animate();
-}
+tick();
+startFireworks();
